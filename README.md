@@ -1,36 +1,110 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Kompressr
 
-## Getting Started
+A modern video compression platform built with Next.js. Upload large videos and let our background worker compress them down to your target size cap, then stream or download the optimized result.
 
-First, run the development server:
+## Features
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+- **Easy Upload**: Drag and drop or select video files up to 10GB.
+- **Background Compression**: CPU-intensive ffmpeg processing runs in a separate worker process to keep the web interface responsive.
+- **Real-time Progress**: Monitor upload and compression status in real-time.
+- **Stream & Download**: Preview compressed videos inline and download the optimized MP4.
+- **Storage Efficient**: Original videos are automatically deleted after compression to minimize storage usage.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Tech Stack
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- **Frontend**: Next.js 15 with React and Tailwind CSS
+- **Backend**: Next.js API routes
+- **Database**: MongoDB with Mongoose
+- **Queue**: Redis with BullMQ for job queuing
+- **Compression**: ffmpeg for video processing
+- **Deployment**: Ready for Vercel or any Node.js hosting
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Prerequisites
 
-## Learn More
+- Node.js 18+
+- MongoDB (local or cloud)
+- Redis (local or cloud)
+- ffmpeg and ffprobe installed on your system
 
-To learn more about Next.js, take a look at the following resources:
+## Installation
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+1. Clone the repository:
+   ```bash
+   git clone <repository-url>
+   cd kompressr
+   ```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+2. Install dependencies:
+   ```bash
+   npm install
+   ```
 
-## Deploy on Vercel
+3. Create a `.env.local` file in the project root:
+   ```env
+   MONGO_URL=mongodb://127.0.0.1:27017/kompressr
+   REDIS_URL=redis://127.0.0.1:6379
+   TARGET_MB=200
+   MAX_UPLOAD_GB=10
+   ```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+4. Ensure MongoDB and Redis are running.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Usage
+
+1. Start the Next.js development server:
+   ```bash
+   npm run dev
+   ```
+
+2. In a separate terminal, start the worker:
+   ```bash
+   npm run dev:worker
+   ```
+
+3. Open [http://localhost:3000](http://localhost:3000) in your browser.
+
+4. Upload a video file and watch it compress!
+
+## API Endpoints
+
+- `GET /api/videos` - List all video metadata
+- `POST /api/videos/upload` - Upload a video file
+- `GET /api/videos/:videoId` - Get video status
+- `GET /api/videos/:videoId/play` - Stream compressed video
+- `GET /api/videos/:videoId/download` - Download compressed video
+
+## Environment Variables
+
+| Variable | Description | Default |
+|----------|-------------|---------|
+| `MONGO_URL` | MongoDB connection string | Required |
+| `REDIS_URL` | Redis connection string | Required |
+| `TARGET_MB` | Target compressed size in MB | 200 |
+| `MAX_UPLOAD_GB` | Maximum upload size in GB | 10 |
+
+## Scripts
+
+- `npm run dev` - Start Next.js development server
+- `npm run build` - Build for production
+- `npm start` - Start production server
+- `npm run dev:worker` - Start the compression worker
+- `npm run lint` - Run ESLint
+
+## Architecture
+
+- **Web Interface**: Handles uploads, displays progress, and serves compressed videos.
+- **API Routes**: Manage video metadata and file operations.
+- **Worker Process**: Runs ffmpeg compression jobs from the queue.
+- **Storage**: Temporary storage for uploads; originals deleted post-compression.
+
+## Contributing
+
+1. Fork the repository
+2. Create a feature branch
+3. Make your changes
+4. Run tests and linting
+5. Submit a pull request
+
+## License
+
+MIT
